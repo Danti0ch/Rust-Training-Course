@@ -7,29 +7,49 @@
 // Define a struct `Point` with fields `x` and `y` (both `u32`). Create a function `new_point(x, y)`
 // that returns a `Point` instance.
 
-// IMPLEMENT HERE:
+pub struct Point {
+  x: u32,
+  y: u32,
+}
+
+pub fn new_point(x: u32, y: u32) -> Point {
+  Point {
+    x: x,
+    y: y,
+  }
+}
 
 // uncomment once implemented
-// pub fn point_checker() {
-//     let point = new_point(3, 4);
-//     assert_eq!((3, 4), (point.x, point.y));
-// }
+pub fn point_checker() {
+    let point = new_point(3, 4);
+    assert_eq!((3, 4), (point.x, point.y));
+}
 
 // ----- 2 --------------------------------------
 // Define a struct `Rectangle` with width and height. Implement a function
 // `can_hold(r1: &Rectangle, r2: &Rectangle) -> bool` that returns true if `r1` can completely
 // contain `r2`.
 
-// IMPLEMENT HERE:
+pub struct Rectangle {
+  width: u32,
+  height: u32,
+}
 
-// uncomment once implemented
-// pub fn rectangle_checker() {
-//     let big = Rectangle { width: 10, height: 8 };
-//     let small = Rectangle { width: 5, height: 4 };
+pub fn can_hold(r1: &Rectangle, r2: &Rectangle) -> bool {
 
-//     assert!(can_hold(&big, &small));
-//     assert!(!can_hold(&small, &big));
-// }
+  if r1.width >= r2.width && r1.height >= r2.height {
+    return true;
+  }
+  false
+}
+
+pub fn rectangle_checker() {
+    let big = Rectangle { width: 10, height: 8 };
+    let small = Rectangle { width: 5, height: 4 };
+
+    assert!(can_hold(&big, &small));
+    assert!(!can_hold(&small, &big));
+}
 
 // METHODS
 // ================================================================================================
@@ -40,8 +60,28 @@
 // method that would calculate how much money this company earned since it was established
 // (excluding taxes).
 
-// IMPLEMENT HERE:
+pub struct Company {
+  name: String,
+  date_of_origin: u32,
+  annual_income: u64,
+}
 
+impl Company {
+  pub fn new(name: String, date_of_origin: u32, annual_income: u64) -> Self {
+    Self {
+        name: name,
+        date_of_origin: date_of_origin,
+        annual_income: annual_income,
+      }
+  }
+
+  pub fn total_income(&self) -> u64 {
+    let date: u32 = 2025;
+
+    let years : u32 = date - self.date_of_origin;
+    years as u64 * self.annual_income
+  }
+}
 // ----- 4 --------------------------------------
 // Define a struct BankAccount with `owner: String` and `balance: u64` fields.
 // Implement basic `new(...) -> Self` constructor.
@@ -51,8 +91,33 @@
 //   and returns `true`, or just returns `false` if there are insufficient funds.
 // - `balance(&self) -> u64` which returns the current balance.
 
-// IMPLEMENT HERE:
+pub struct BankAccount {
+  owner: String,
+  balance: u64,
+}
 
+impl BankAccount {
+  pub fn new(owner: String, balance: u64) -> Self {
+    Self {
+      owner: owner,
+      balance: balance,
+    }
+  }
+
+  pub fn deposit(&mut self, amount: u64) {
+    self.balance += amount;
+  }
+  pub fn withdraw(&mut self, amount: u64) -> bool {
+    if self.balance >= amount {
+      self.balance -= amount;
+      return true;
+    }
+    false
+  }
+  pub fn balance(&self) -> u64 {
+    self.balance
+  }
+}
 // ENUMS
 // ================================================================================================
 
@@ -61,16 +126,50 @@
 // `next(light: &TrafficLight) -> TrafficLight` method for it that returns the next light in
 // sequence.
 
-// IMPLEMENT HERE:
+pub enum TrafficLight {
+  Red,
+  Yellow,
+  Green,
+}
 
+impl TrafficLight {
+  pub fn next(&self) -> TrafficLight {
+    // According to tests..
+    match self {
+      TrafficLight::Red => TrafficLight::Green,
+      TrafficLight::Yellow => TrafficLight::Red,
+      TrafficLight::Green => TrafficLight::Yellow,
+    }
+  }
+}
 // ----- 6 --------------------------------------
 // Define an enum `Operation` with variants `Add(i32, i32)`, `Subtract(i32, i32)`,
 // `Multiply(i32, i32)` and `Divide(i32, i32)`. Implement a method
 // `apply(self) -> Option<i32>` for it that computes the result and returns `None` if
 // dividing by zero (you can use `match` for convenience)
 
-// IMPLEMENT HERE:
+pub enum Operation {
+  Add(i32, i32),
+  Subtract(i32, i32),
+  Multiply(i32, i32),
+  Divide(i32, i32),
+}
 
+impl Operation {
+  pub fn apply(self) -> Option<i32> {
+    match self {
+      Operation::Add(x, y) => Some(x + y),
+      Operation::Subtract(x, y) => Some(x - y),
+      Operation::Multiply(x, y) => Some(x * y),
+      Operation::Divide(x, y) => {
+        if y == 0 {
+          return None;
+        }
+        Some(x / y)
+      }
+    }
+  }
+}
 // PATTERN MATCHING
 // ================================================================================================
 
@@ -84,8 +183,23 @@
 // - Yard -> 0.9144 m
 // - Mile -> 1609.344 m
 
-// IMPLEMENT HERE:
+pub enum WeirdLengthMeasures {
+  Inch,
+  Foot,
+  Yard,
+  Mile,
+}
 
+impl WeirdLengthMeasures {
+  pub fn convert_to_human_format(&self) -> f64 {
+    match self {
+      WeirdLengthMeasures::Inch => 0.0254,
+      WeirdLengthMeasures::Foot => 0.3048,
+      WeirdLengthMeasures::Yard => 0.9144,
+      WeirdLengthMeasures::Mile => 1609.344,
+    }
+  }
+}
 // ----- 8 --------------------------------------
 // Write a function `fizzbuzz(n: u32) -> Vec<String>` that returns a vector of strings from 1 to n
 // where:
@@ -95,5 +209,15 @@
 // - Otherwise the number itself.
 
 pub fn fizzbuzz(n: u32) -> Vec<String> {
-    !unimplemented!()
+  let mut strings = Vec::new();
+  for i in 1..n+1 {
+    match (i % 2, i % 3) {
+      (0, 0) => strings.push("FizzBuzz".to_string()),
+      (1, 0) => strings.push("Buzz".to_string()),
+      (0, _) => strings.push("Fizz".to_string()),
+      (_, _) => strings.push(i.to_string()),
+    }
+  }
+
+  strings
 }
