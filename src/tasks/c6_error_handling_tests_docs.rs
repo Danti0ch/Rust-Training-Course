@@ -8,7 +8,10 @@
 // character of a string or an error message "Empty string" if the string is empty.
 
 pub fn first_char(text: &str) -> Result<char, String> {
-    !unimplemented!()
+  match text.chars().next() {
+    Some(c) => Ok(c),
+    None => Err("Empty string".to_string()),
+  }
 }
 
 // ----- 2 --------------------------------------
@@ -17,7 +20,16 @@ pub fn first_char(text: &str) -> Result<char, String> {
 // be parsed (if it is not an integer) return the `Err("Invalid number")` result.
 
 pub fn read_numbers_from_str(line: &str) -> Result<Vec<i32>, String> {
-    !unimplemented!()
+  let mut numbers = Vec::new();
+
+  for part in line.split_whitespace() {
+      match part.parse::<i32>() {
+          Ok(n) => numbers.push(n),
+          Err(_) => return Err("Invalid number".to_string()),
+      }
+  }
+
+  Ok(numbers)
 }
 
 // OPTION
@@ -43,7 +55,13 @@ impl UserProfile {
     }
 
     pub fn get_email_domain(&self) -> Option<String> {
-        !unimplemented!()
+      match &self.email {
+        Some(email) => {
+          let domain = email.split('@').nth(1)?;
+          Some(domain.to_string())
+        }
+        None => None,
+      }
     }
 }
 
@@ -62,7 +80,22 @@ fn factorial(n: u32) -> u64 {
 
 #[cfg(test)]
 mod factorial_tests {
-    // IMPLEMENT HERE:
+  use super::*;
+
+  #[test]
+  fn test_zero() {
+    assert_eq!(factorial(0), 1);
+  }
+  
+  #[test]
+  fn test_one() {
+    assert_eq!(factorial(1), 1);
+  }
+  
+  #[test]
+  fn test_five() {
+    assert_eq!(factorial(5), 120);
+  }
 }
 
 // ----- 5 --------------------------------------
@@ -83,7 +116,17 @@ fn is_prime(number: u64) -> bool {
 
 #[cfg(test)]
 mod prime_tests {
-    // IMPLEMENT HERE:
+  use super::*;
+
+  #[test]
+  fn test_prime() {
+    assert_eq!(is_prime(7), true);
+  }
+
+  #[test]
+  fn test_nonprime() {
+    assert_eq!(is_prime(6), false);
+  }
 }
 
 // WRITING DOCS
@@ -103,14 +146,30 @@ mod prime_tests {
 // - Additionally white the usage example for the `TemperatureLog` in the high-level docs.
 // - For the `average` method additionally write an example of its usage.
 
+/// # Purpose
+/// This struct stores a city name and a list of daily temperature readings.
+/// It allows to create a log for specific city via new() constructor, add new
+/// temperature reading and get average value of the readings if there are some.
+/// 
+/// # Example
+/// ```rust
+/// let mut log: TemperatureLog = TemperatureLog("Moscow");
+/// log.add_reading(-5.2);
+/// log.add_reading(-6.2);
+/// log.add_reading(20.1);
+/// println!("{:?}", log.average());
+/// ```
 #[allow(dead_code)]
 pub struct TemperatureLog {
+    /// Name of the city.
     pub city: String,
+    /// Vector of temperature readings in Celsius.
     pub readings: Vec<f64>,
 }
 
 #[allow(dead_code)]
 impl TemperatureLog {
+    /// Returns new instance of TemperatureLog with 0 readings.
     pub fn new(city: &str) -> Self {
         Self {
             city: city.to_string(),
@@ -118,10 +177,18 @@ impl TemperatureLog {
         }
     }
 
+    /// Adds reading to the isntance.
     pub fn add_reading(&mut self, value: f64) {
         self.readings.push(value);
     }
 
+    /// Returns average of the readings if there are some or None otherwise.
+    /// # Example
+    /// ```rust
+    /// let mut log: TemperatureLog = TemperatureLog("Moscow");
+    /// assert_eq!(log.average(), None);
+    /// log.add_reading(0.0);
+    /// assert_eq!(log.average(), Some(0.0));
     pub fn average(&self) -> Option<f64> {
         if self.readings.is_empty() {
             return None;
